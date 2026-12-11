@@ -1,4 +1,7 @@
 using GymDemo01.Contexts;
+using GymSystemDemo;
+using GymSystemDemo.DataSeeding;
+using GymSystemDemo.Profiles;
 using GymSystemDemo.Repositories.Classes;
 using GymSystemDemo.Repositories.Interfaces;
 using GymSystemDemo.Services.Classes;
@@ -9,7 +12,7 @@ namespace GymDemo01
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -26,19 +29,23 @@ namespace GymDemo01
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+
 
 
 
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
-
-
-
-
-
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
+            builder.Services.AddAutoMapper(o => 
+            {
+                o.AddProfile(new MappingProfile()); // The Mapper Profile Class => MappingProfile => MemberMapping() in CTOR
+            });
 
 
             var app = builder.Build();
+
+            await app.MigarteAndSeed(); // Migrate And Seed The Database
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
